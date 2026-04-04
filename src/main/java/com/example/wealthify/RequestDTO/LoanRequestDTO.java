@@ -10,7 +10,7 @@ public class LoanRequestDTO {
         HOME_LOAN,
         PERSONAL_LOAN,
         EDUCATION_LOAN,
-        Car_LOAN,
+        CAR_LOAN,
         OTHER
     }
 
