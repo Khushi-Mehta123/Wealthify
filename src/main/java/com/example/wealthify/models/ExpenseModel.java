@@ -30,7 +30,7 @@ public class ExpenseModel {
     private Date expense_date;
     private Boolean is_debit = true;
 
-    private Boolean is_active = false;
+    private Boolean is_active = true;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @CreationTimestamp

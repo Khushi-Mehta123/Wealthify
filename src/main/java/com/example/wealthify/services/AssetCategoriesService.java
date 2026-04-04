@@ -5,11 +5,9 @@ import com.example.wealthify.Responses.ApiMessageResponse;
 import com.example.wealthify.Responses.ResponseMessage;
 import com.example.wealthify.models.AssetCategories;
 import com.example.wealthify.repository.AssetCategoriesRepo;
-import com.example.wealthify.repository.InvestmentTypeRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
 import java.util.List;
 
 @Service

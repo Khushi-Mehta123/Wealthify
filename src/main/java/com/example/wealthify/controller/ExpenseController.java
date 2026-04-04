@@ -1,7 +1,7 @@
 package com.example.wealthify.controller;
 
 import com.example.wealthify.RequestDTO.ExpenseRequestDTO;
-import com.example.wealthify.ResponseDTO.ExpenseResponseDTO;
+import com.example.wealthify.ResponseDTO.ExpenseResponse;
 import com.example.wealthify.Responses.ApiMessageResponse;
 import com.example.wealthify.Responses.ApiResponse;
 import com.example.wealthify.Responses.ResponseMessage;
@@ -28,7 +28,7 @@ public class ExpenseController {
     private ResponseMessage responseMessage;
 
     @PostMapping("/")
-    public ResponseEntity<ApiResponse<ExpenseResponseDTO>> addExpense(@RequestBody ExpenseRequestDTO expense, Authentication authentication) {
+    public ResponseEntity<ApiResponse<ExpenseResponse>> addExpense(@RequestBody ExpenseRequestDTO expense, Authentication authentication) {
         Integer userId = null;
         if(authentication != null && authentication.getDetails() instanceof Map<?,?> details) {
             Object idObj = details.get("id");
@@ -38,30 +38,30 @@ public class ExpenseController {
                 userId = Integer.parseInt(idObj.toString());
             }
         }
-        ExpenseResponseDTO expenseData = expenseService.addExpenseData(expense, userId);
-        ApiResponse<ExpenseResponseDTO> response = new ApiResponse<>(true, expenseData, responseMessage.getCREATED());
+        ExpenseResponse expenseData = expenseService.addExpenseData(expense, userId);
+        ApiResponse<ExpenseResponse> response = new ApiResponse<>(true, expenseData, responseMessage.getCREATED());
         return ResponseEntity.ok(response);
 
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<ExpenseResponseDTO>> getExpense(@PathVariable int id) {
-        ExpenseResponseDTO expenseData = expenseService.getExpenseData(id);
-        ApiResponse<ExpenseResponseDTO> response = new ApiResponse<>(true, expenseData, responseMessage.getFETCHED());
+    public ResponseEntity<ApiResponse<ExpenseResponse>> getExpense(@PathVariable int id) {
+        ExpenseResponse expenseData = expenseService.getExpenseData(id);
+        ApiResponse<ExpenseResponse> response = new ApiResponse<>(true, expenseData, responseMessage.getFETCHED());
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/")
-    public ResponseEntity<ApiResponse<List<ExpenseResponseDTO>>> getAllExpenses() {
-        List<ExpenseResponseDTO> expenseData = expenseService.getAllExpenseData();
-        ApiResponse<List<ExpenseResponseDTO>> response = new ApiResponse<>(true, expenseData, responseMessage.getFETCHED());
+    public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getAllExpenses() {
+        List<ExpenseResponse> expenseData = expenseService.getAllExpenseData();
+        ApiResponse<List<ExpenseResponse>> response = new ApiResponse<>(true, expenseData, responseMessage.getFETCHED());
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<ExpenseResponseDTO>> updateExpense(@PathVariable int id, @RequestBody ExpenseModel expense) {
-        ExpenseResponseDTO expenseData = expenseService.updateExpenseData(id, expense);
-        ApiResponse<ExpenseResponseDTO> response = new ApiResponse<>(true, expenseData, responseMessage.getUPDATED());
+    public ResponseEntity<ApiResponse<ExpenseResponse>> updateExpense(@PathVariable int id, @RequestBody ExpenseModel expense) {
+        ExpenseResponse expenseData = expenseService.updateExpenseData(id, expense);
+        ApiResponse<ExpenseResponse> response = new ApiResponse<>(true, expenseData, responseMessage.getUPDATED());
         return ResponseEntity.ok(response);
     }
 

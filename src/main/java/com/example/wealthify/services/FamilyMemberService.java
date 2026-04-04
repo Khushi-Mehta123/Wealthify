@@ -7,12 +7,10 @@ import com.example.wealthify.models.FamilyMemberModel;
 import com.example.wealthify.models.UserModel;
 import com.example.wealthify.repository.BankDetailsRepo;
 import com.example.wealthify.repository.FamilyMemberRepo;
-import com.example.wealthify.repository.InvestmentTypeRepo;
 import com.example.wealthify.repository.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -20,9 +18,6 @@ public class FamilyMemberService {
 
     @Autowired
     private FamilyMemberRepo familyMemberRepo;
-
-    @Autowired
-    private InvestmentTypeRepo investmentTypeRepo;
 
     @Autowired
     private BankDetailsRepo bankDetailsRepo;

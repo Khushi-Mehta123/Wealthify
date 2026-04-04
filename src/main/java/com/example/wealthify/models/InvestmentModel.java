@@ -27,8 +27,8 @@ public class InvestmentModel {
     @JoinColumn(name = "asset_id", referencedColumnName = "id")
     private AssetCategories asset;
 
-    private int invested_amount;
-    private int current_amount;
+    private Double invested_amount;
+    private Double current_amount;
 
     private Boolean is_active = true;
 

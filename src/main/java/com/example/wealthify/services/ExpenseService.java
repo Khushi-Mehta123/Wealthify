@@ -1,9 +1,7 @@
 package com.example.wealthify.services;
 
 import com.example.wealthify.RequestDTO.ExpenseRequestDTO;
-import com.example.wealthify.ResponseDTO.ExpenseResponseDTO;
-import com.example.wealthify.ResponseDTO.ExpenseTypeDTO;
-import com.example.wealthify.ResponseDTO.UserDTO;
+import com.example.wealthify.ResponseDTO.ExpenseResponse;
 import com.example.wealthify.GlobalException.ResourceNotFoundException;
 import com.example.wealthify.Responses.ApiMessageResponse;
 import com.example.wealthify.Responses.ResponseMessage;
@@ -39,7 +37,7 @@ public class ExpenseService {
     private UserRepo userRepo;
 
     @Transactional
-    public ExpenseResponseDTO addExpenseData(ExpenseRequestDTO expenseModel, Integer userId) {
+    public ExpenseResponse addExpenseData(ExpenseRequestDTO expenseModel, Integer userId) {
         UserModel user = userRepo.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
@@ -65,7 +63,7 @@ public class ExpenseService {
                 savedExpense.getExpense_date()
         );
 
-        ExpenseResponseDTO expenseResponseDTO = new ExpenseResponseDTO();
+        ExpenseResponse expenseResponseDTO = new ExpenseResponse();
         expenseResponseDTO.setAmount(savedExpense.getAmount());
         expenseResponseDTO.setId(expense.getId());
 
@@ -82,12 +80,12 @@ public class ExpenseService {
         return expenseResponseDTO;
     }
 
-    public ExpenseResponseDTO getExpenseData(int id) {
+    public ExpenseResponse getExpenseData(int id) {
 
         ExpenseModel expenseData = expenseRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Expense with id " + id + " not found"));
 
-        ExpenseResponseDTO expenseResponseDTO = new ExpenseResponseDTO();
+        ExpenseResponse expenseResponseDTO = new ExpenseResponse();
         expenseResponseDTO.setAmount(expenseData.getAmount());
         expenseResponseDTO.setId(expenseData.getId());
         expenseResponseDTO.setExpense_type_name(
@@ -104,14 +102,17 @@ public class ExpenseService {
 
     }
 
-    public List<ExpenseResponseDTO> getAllExpenseData() {
-        List<ExpenseModel> expenseModels = expenseRepo.findAll();
+    // active expense
+    public List<ExpenseResponse> getAllExpenseData() {
+        List<ExpenseModel> expenseModels = expenseRepo.findAll().stream()
+                .filter(ExpenseModel::getIs_active)
+                .toList();;
 
-        List<ExpenseResponseDTO> responseList = new ArrayList<>();
+        List<ExpenseResponse> responseList = new ArrayList<>();
 
         for (ExpenseModel expenseModel : expenseModels) {
 
-            ExpenseResponseDTO dto = new ExpenseResponseDTO();
+            ExpenseResponse dto = new ExpenseResponse();
 
             dto.setId(expenseModel.getId());
             dto.setAmount(expenseModel.getAmount());
@@ -127,18 +128,27 @@ public class ExpenseService {
             dto.setCreated_at(expenseModel.getCreated_at());
             dto.setUpdated_at(expenseModel.getUpdated_at());
 
+
             responseList.add(dto);
         }
 
         return responseList;
     }
 
-    public ExpenseResponseDTO updateExpenseData(int id, ExpenseModel expenseModel) {
+    public ExpenseResponse updateExpenseData(int id, ExpenseRequestDTO expenseModel) {
         ExpenseModel existingExpense = expenseRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Expense with id " + id + " not found"));
 
-        ExpenseTypeModel expenseTypeData = expenseTypeRepo.findById(expenseModel.getExpenseTypeId().getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Expense type with id " + expenseModel.getExpenseTypeId().getId() + " not found"));
+        ExpenseTypeModel expenseTypeData = expenseTypeRepo.findById(expenseModel.getExpense_type_id())
+                .orElseThrow(() -> new ResourceNotFoundException("Expense type with id " + expenseModel.getExpense_type_id() + " not found"));
+
+        monthlySnapshotService.updateMonthlySnapshot(
+                existingExpense.getUser().getId(),
+                "Expense",
+                existingExpense.getAmount(),
+                existingExpense.getExpense_date(),
+                expenseModel.getAmount()
+        );
 
         existingExpense.setExpenseTypeId(expenseTypeData);
         existingExpense.setAmount(expenseModel.getAmount());
@@ -147,7 +157,7 @@ public class ExpenseService {
 
         expenseRepo.save(existingExpense);
 
-        ExpenseResponseDTO expenseResponseDTO = new ExpenseResponseDTO();
+        ExpenseResponse expenseResponseDTO = new ExpenseResponse();
         expenseResponseDTO.setAmount(existingExpense.getAmount());
         expenseResponseDTO.setId(existingExpense.getId());
         expenseResponseDTO.setExpense_type_name(
@@ -160,6 +170,8 @@ public class ExpenseService {
         expenseResponseDTO.setUpdated_at(existingExpense.getUpdated_at());
         expenseResponseDTO.setIs_active(existingExpense.getIs_active());
 
+
+
         return expenseResponseDTO;
     }
 
@@ -170,6 +182,12 @@ public class ExpenseService {
 //        expenseRepo.delete(existingExpense);
         existingExpense.setIs_active(false);
         expenseRepo.save(existingExpense);
+        monthlySnapshotService.deleteMonthlySnapshot(
+                existingExpense.getUser().getId(),
+                "Expense",
+                existingExpense.getAmount(),
+                existingExpense.getExpense_date()
+        );
         return new ApiMessageResponse(true, responseMessage.getDELETED());
     }
 

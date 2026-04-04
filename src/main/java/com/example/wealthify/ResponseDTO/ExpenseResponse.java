@@ -5,7 +5,7 @@ import lombok.Data;
 import java.util.Date;
 
 @Data
-public class ExpenseResponseDTO {
+public class ExpenseResponse {
 
     private Integer id;
     private Double amount;
